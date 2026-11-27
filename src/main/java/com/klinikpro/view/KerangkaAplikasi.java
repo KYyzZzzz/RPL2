@@ -9,6 +9,7 @@ import com.klinikpro.view.kit.PanelHalaman;
 import com.klinikpro.view.kit.Tema;
 import com.klinikpro.view.kit.TombolBulat;
 import com.klinikpro.view.kit.Ui;
+import com.klinikpro.view.page.ArtikelPanel;
 import com.klinikpro.view.page.BerandaPanel;
 import com.klinikpro.view.page.CariDokterPanel;
 import com.klinikpro.view.page.JanjiTemuPanel;
@@ -46,6 +47,7 @@ class KerangkaAplikasi extends JPanel implements Navigasi {
     private final PembayaranPanel pembayaran;
     private final RekamMedisPanel rekamMedis;
     private final ObatPanel obat;
+    private final ArtikelPanel artikel;
 
     KerangkaAplikasi(JendelaUtama jendela, KumpulanController c) {
         super(new BorderLayout());
@@ -57,6 +59,7 @@ class KerangkaAplikasi extends JPanel implements Navigasi {
         pembayaran = new PembayaranPanel(c.pembayaran(), c.obat());
         rekamMedis = new RekamMedisPanel(this, c.obat());
         obat = new ObatPanel(this, c.obat());
+        artikel = new ArtikelPanel(c.artikel());
 
         tambah(Halaman.BERANDA, beranda);
         tambah(Halaman.CARI_DOKTER, cariDokter);
@@ -64,11 +67,7 @@ class KerangkaAplikasi extends JPanel implements Navigasi {
         tambah(Halaman.REKAM_MEDIS, rekamMedis);
         tambah(Halaman.OBAT, obat);
         tambah(Halaman.PEMBAYARAN, pembayaran);
-        tambah(Halaman.ARTIKEL, halamanKosong(Halaman.ARTIKEL,
-                "Tips sehat dan informasi dari tim dokter KlinikPro",
-                "Belum ada artikel",
-                "Artikel kesehatan dari dokter klinik akan tampil di halaman ini.",
-                null, null));
+        tambah(Halaman.ARTIKEL, artikel);
         tambah(Halaman.PROFIL, new ProfilPanel());
 
         add(buatMenuSamping(), BorderLayout.WEST);
@@ -151,6 +150,9 @@ class KerangkaAplikasi extends JPanel implements Navigasi {
         }
         if (halaman == Halaman.OBAT) {
             obat.segarkan();
+        }
+        if (halaman == Halaman.ARTIKEL) {
+            artikel.segarkan();
         }
         tumpukan.show(isi, halaman.name());
     }

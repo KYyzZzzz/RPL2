@@ -15,15 +15,18 @@ public class KumpulanController {
     private final PembayaranController pembayaran;
     private final AdminController admin;
     private final ObatController obat;
+    private final ArtikelController artikel;
 
     public KumpulanController(AuthController auth, DokterController dokter, JanjiController janji,
-            PembayaranController pembayaran, AdminController admin, ObatController obat) {
+            PembayaranController pembayaran, AdminController admin, ObatController obat,
+            ArtikelController artikel) {
         this.auth = auth;
         this.dokter = dokter;
         this.janji = janji;
         this.pembayaran = pembayaran;
         this.admin = admin;
         this.obat = obat;
+        this.artikel = artikel;
     }
 
     public AuthController auth() { return auth; }
@@ -32,4 +35,5 @@ public class KumpulanController {
     public PembayaranController pembayaran() { return pembayaran; }
     public AdminController admin() { return admin; }
     public ObatController obat() { return obat; }
+    public ArtikelController artikel() { return artikel; }
 }
