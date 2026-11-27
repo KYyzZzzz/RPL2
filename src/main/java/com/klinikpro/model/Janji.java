@@ -57,6 +57,10 @@ public class Janji {
     public String getKeluhan() { return keluhan == null ? "" : keluhan; }
     public String getStatus() { return status; }
 
+    public void selesai() {
+        this.status = SELESAI;
+    }
+
     public void batalkan() {
         this.status = DIBATALKAN;
     }

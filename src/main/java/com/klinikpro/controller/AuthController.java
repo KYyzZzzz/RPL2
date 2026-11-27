@@ -46,7 +46,6 @@ public class AuthController {
         if (email.isBlank() || password.isEmpty()) throw new ValidasiException("Email dan password wajib diisi.");
         Pengguna p = penggunaRepository.findByEmailIgnoreCase(email.trim())
                 .orElseThrow(() -> new ValidasiException("Email atau password salah."));
-        if (!"pasien".equals(p.getPeran())) throw new ValidasiException("Akun ini bukan akun pasien.");
         if (!encoder.matches(password, p.getPassword())) throw new ValidasiException("Email atau password salah.");
         return p;
     }

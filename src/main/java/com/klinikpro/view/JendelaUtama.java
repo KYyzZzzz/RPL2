@@ -16,7 +16,7 @@ public class JendelaUtama extends JFrame {
     private final CardLayout tumpukan = new CardLayout();
     private final JPanel akar = new JPanel(tumpukan);
     private final PanelMasuk panelMasuk;
-    private KerangkaAplikasi kerangka;
+    private JPanel kerangka;
 
     public JendelaUtama(KumpulanController controller) {
         super("KlinikPro");
@@ -49,7 +49,12 @@ public class JendelaUtama extends JFrame {
         if (kerangka != null) {
             akar.remove(kerangka);
         }
-        kerangka = new KerangkaAplikasi(this, controller);
+        // Akun klinik (admin) masuk ke tampilan klinik, akun pasien ke tampilan pasien
+        if ("admin".equals(pengguna.getPeran())) {
+            kerangka = new KerangkaAdmin(this, controller.admin());
+        } else {
+            kerangka = new KerangkaAplikasi(this, controller);
+        }
         akar.add(kerangka, "aplikasi");
         tumpukan.show(akar, "aplikasi");
     }

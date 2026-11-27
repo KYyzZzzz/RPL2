@@ -11,6 +11,9 @@ import org.springframework.data.repository.query.Param;
 /** MODEL (akses data): menyimpan dan mengambil data janji temu lewat Hibernate. */
 public interface JanjiRepository extends JpaRepository<Janji, Integer> {
 
+    /** Semua janji dengan status tertentu (dipakai halaman klinik), urut tanggal dan jam. */
+    List<Janji> findByStatusOrderByTanggalAscJamAsc(String status);
+
     /** Semua janji milik satu pasien, urut dari tanggal dan jam paling awal. */
     List<Janji> findByPenggunaIdOrderByTanggalAscJamAsc(Integer penggunaId);
 
