@@ -25,9 +25,11 @@ public class JanjiService {
     private static final String[] NAMA_HARI = {"Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"};
 
     private final JanjiRepository janjiRepository;
+    private final PembayaranService pembayaranService;
 
-    public JanjiService(JanjiRepository janjiRepository) {
+    public JanjiService(JanjiRepository janjiRepository, PembayaranService pembayaranService) {
         this.janjiRepository = janjiRepository;
+        this.pembayaranService = pembayaranService;
     }
 
     /** Nama hari dalam bahasa Indonesia, sama seperti kolom hari di tabel jadwal_dokter. */
@@ -106,7 +108,9 @@ public class JanjiService {
 
         int noAntrean = slot.indexOf(jam) + 1;   // jam pertama = antrean 1, jam kedua = antrean 2, dst.
         Janji janji = new Janji(pengguna, dokter, tanggal, jam, noAntrean, keluhan);
-        return janjiRepository.save(janji);      // ORM: INSERT ke tabel janji dibuat oleh Hibernate
+        janjiRepository.save(janji);             // ORM: INSERT ke tabel janji dibuat oleh Hibernate
+        pembayaranService.buatTagihanJanji(janji); // tagihan konsultasi dibuat dalam transaksi yang sama
+        return janji;
     }
 
     @Transactional
@@ -114,6 +118,7 @@ public class JanjiService {
         if (!Janji.DIJADWALKAN.equals(janji.getStatus())) {
             throw new IllegalArgumentException("Janji ini sudah tidak bisa dibatalkan.");
         }
+        pembayaranService.hapusTagihanJanji(janji); // tagihan yang belum dibayar ikut dihapus
         janji.batalkan();
         janjiRepository.save(janji);             // ORM: UPDATE status menjadi "dibatalkan"
     }

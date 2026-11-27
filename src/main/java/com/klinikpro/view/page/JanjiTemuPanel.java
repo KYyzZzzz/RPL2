@@ -184,7 +184,8 @@ public class JanjiTemuPanel extends PanelHalaman {
                     "Janji temu berhasil dibuat.\n\n"
                     + j.getDokter().getNama() + "\n"
                     + j.getTanggal().format(FORMAT_TANGGAL) + ", pukul " + j.getJam().format(FORMAT_JAM) + "\n"
-                    + "Nomor antrean Anda: " + j.getKodeAntrean(),
+                    + "Nomor antrean Anda: " + j.getKodeAntrean() + "\n\n"
+                    + "Tagihan konsultasi " + Ui.rupiah(j.getDokter().getTarif()) + " bisa dibayar di menu Pembayaran.",
                     "Janji Temu", JOptionPane.INFORMATION_MESSAGE);
             tabAktif = 0;
             segarkan();

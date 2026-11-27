@@ -3,6 +3,9 @@ package com.klinikpro.view.page;
 import com.klinikpro.model.Dokter;
 import com.klinikpro.controller.DokterController;
 import com.klinikpro.controller.JanjiController;
+import com.klinikpro.controller.PembayaranController;
+import com.klinikpro.model.Pembayaran;
+import java.math.BigDecimal;
 import com.klinikpro.model.Janji;
 import com.klinikpro.controller.Sesi;
 import com.klinikpro.model.Pengguna;
@@ -40,16 +43,21 @@ public class BerandaPanel extends PanelHalaman {
     private final Navigasi navigasi;
     private final DokterController dokterController;
     private final JanjiController janjiController;
+    private final PembayaranController pembayaranController;
+    private final JLabel judulTagihan = Ui.teks("", 22, Font.BOLD, Tema.TEKS);
+    private final JLabel keteranganTagihan = Ui.pudar("", 14);
     private final JLabel judulJanji = Ui.teks("", 21, Font.BOLD, Color.WHITE);
     private final JLabel keteranganJanji = Ui.teks("", 14, Font.PLAIN, Tema.UTAMA_MUDA);
     private final JLabel tanggal = Ui.pudar("", 14);
     private final JLabel sapaan = Ui.judul("", 26);
     private final JPanel wadahDokter = Ui.transparan(new BorderLayout());
 
-    public BerandaPanel(Navigasi navigasi, DokterController dokterController, JanjiController janjiController) {
+    public BerandaPanel(Navigasi navigasi, DokterController dokterController, JanjiController janjiController,
+            PembayaranController pembayaranController) {
         this.navigasi = navigasi;
         this.dokterController = dokterController;
         this.janjiController = janjiController;
+        this.pembayaranController = pembayaranController;
 
         add(buatKepala(), BorderLayout.NORTH);
 
@@ -67,6 +75,7 @@ public class BerandaPanel extends PanelHalaman {
         Pengguna p = Sesi.pengguna();
         sapaan.setText(salam() + ", " + (p == null ? "selamat datang" : p.getNamaDepan()));
         isiJanjiBerikutnya();
+        isiTagihan();
         isiDokter();
     }
 
@@ -86,6 +95,22 @@ public class BerandaPanel extends PanelHalaman {
 
     private static String lebar(String isi) {
         return "<html><div style='width:280px'>" + isi + "</div></html>";
+    }
+
+    /** Kartu Tagihan: jumlah dan total tagihan yang belum dibayar. */
+    private void isiTagihan() {
+        BigDecimal total = BigDecimal.ZERO;
+        int jumlah = 0;
+        for (Pembayaran p : pembayaranController.tagihanSaya()) {
+            if (!p.isLunas()) {
+                total = total.add(p.getTotal());
+                jumlah++;
+            }
+        }
+        judulTagihan.setText(jumlah == 0 ? "Lunas semua" : Ui.rupiah(total));
+        judulTagihan.setForeground(jumlah == 0 ? Tema.UTAMA_GELAP : Tema.AKSEN_TEKS);
+        keteranganTagihan.setText(jumlah == 0 ? "Tidak ada tagihan yang perlu dibayar."
+                : jumlah + " tagihan belum dibayar.");
     }
 
     private static String salam() {
@@ -205,7 +230,8 @@ public class BerandaPanel extends PanelHalaman {
         lihat.addActionListener(e -> navigasi.buka(Halaman.PEMBAYARAN));
         kartu.add(Ui.kolom(10,
                 Ui.judul("Tagihan", 17),
-                Ui.pudar("Tidak ada tagihan yang perlu dibayar.", 14),
+                judulTagihan,
+                keteranganTagihan,
                 lihat));
         return kartu;
     }

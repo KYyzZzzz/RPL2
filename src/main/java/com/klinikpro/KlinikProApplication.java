@@ -1,8 +1,6 @@
 package com.klinikpro;
 
-import com.klinikpro.controller.AuthController;
-import com.klinikpro.controller.DokterController;
-import com.klinikpro.controller.JanjiController;
+import com.klinikpro.controller.KumpulanController;
 import com.klinikpro.view.JendelaUtama;
 import com.klinikpro.view.kit.Tema;
 import javax.swing.JOptionPane;
@@ -35,10 +33,8 @@ public class KlinikProApplication {
             throw ex;
         }
 
-        AuthController authController = ctx.getBean(AuthController.class);
-        DokterController dokterController = ctx.getBean(DokterController.class);
-        JanjiController janjiController = ctx.getBean(JanjiController.class);
-        SwingUtilities.invokeLater(() ->
-                new JendelaUtama(authController, dokterController, janjiController).setVisible(true));
+        // Semua controller diambil sekaligus dari Spring
+        KumpulanController controller = ctx.getBean(KumpulanController.class);
+        SwingUtilities.invokeLater(() -> new JendelaUtama(controller).setVisible(true));
     }
 }
