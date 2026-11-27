@@ -3,7 +3,10 @@ package com.klinikpro.view.page;
 import com.klinikpro.model.Dokter;
 import com.klinikpro.controller.DokterController;
 import com.klinikpro.controller.JanjiController;
+import com.klinikpro.controller.ObatController;
 import com.klinikpro.controller.PembayaranController;
+import com.klinikpro.model.RekamMedis;
+import com.klinikpro.model.Resep;
 import com.klinikpro.model.Pembayaran;
 import java.math.BigDecimal;
 import com.klinikpro.model.Janji;
@@ -44,6 +47,8 @@ public class BerandaPanel extends PanelHalaman {
     private final DokterController dokterController;
     private final JanjiController janjiController;
     private final PembayaranController pembayaranController;
+    private final ObatController obatController;
+    private final JPanel wadahPengingat = Ui.transparan(new BorderLayout());
     private final JLabel judulTagihan = Ui.teks("", 22, Font.BOLD, Tema.TEKS);
     private final JLabel keteranganTagihan = Ui.pudar("", 14);
     private final JLabel judulJanji = Ui.teks("", 21, Font.BOLD, Color.WHITE);
@@ -53,11 +58,12 @@ public class BerandaPanel extends PanelHalaman {
     private final JPanel wadahDokter = Ui.transparan(new BorderLayout());
 
     public BerandaPanel(Navigasi navigasi, DokterController dokterController, JanjiController janjiController,
-            PembayaranController pembayaranController) {
+            PembayaranController pembayaranController, ObatController obatController) {
         this.navigasi = navigasi;
         this.dokterController = dokterController;
         this.janjiController = janjiController;
         this.pembayaranController = pembayaranController;
+        this.obatController = obatController;
 
         add(buatKepala(), BorderLayout.NORTH);
 
@@ -76,6 +82,7 @@ public class BerandaPanel extends PanelHalaman {
         sapaan.setText(salam() + ", " + (p == null ? "selamat datang" : p.getNamaDepan()));
         isiJanjiBerikutnya();
         isiTagihan();
+        isiPengingat();
         isiDokter();
     }
 
@@ -95,6 +102,27 @@ public class BerandaPanel extends PanelHalaman {
 
     private static String lebar(String isi) {
         return "<html><div style='width:280px'>" + isi + "</div></html>";
+    }
+
+    /** Kartu Pengingat obat: obat dan aturan pakai dari resep terbaru. */
+    private void isiPengingat() {
+        wadahPengingat.removeAll();
+        RekamMedis rm = obatController.resepTerbaru();
+        if (rm == null) {
+            wadahPengingat.add(Ui.paragraf("Belum ada jadwal minum obat. Jadwal muncul otomatis dari resep dokter.",
+                    200, 14, Tema.TEKS_PUDAR));
+        } else {
+            JPanel daftar = Ui.kolom(6);
+            java.util.List<java.awt.Component> isi = new java.util.ArrayList<>();
+            for (Resep r : obatController.resep(rm)) {
+                isi.add(Ui.kolom(1, Ui.teks(r.getObat().getNama(), 14, Font.BOLD, Tema.TEKS),
+                        Ui.pudar(r.getAturanPakai().isEmpty() ? "Sesuai petunjuk dokter" : r.getAturanPakai(), 13)));
+            }
+            daftar = Ui.kolom(8, isi.toArray(new java.awt.Component[0]));
+            wadahPengingat.add(daftar);
+        }
+        wadahPengingat.revalidate();
+        wadahPengingat.repaint();
     }
 
     /** Kartu Tagihan: jumlah dan total tagihan yang belum dibayar. */
@@ -217,10 +245,7 @@ public class BerandaPanel extends PanelHalaman {
 
     private JComponent buatPengingatObat() {
         PanelBulat kartu = PanelBulat.kartu(20);
-        kartu.add(Ui.kolom(8,
-                Ui.judul("Pengingat obat", 17),
-                Ui.paragraf("Belum ada jadwal minum obat. Jadwal muncul otomatis dari resep dokter.",
-                        200, 14, Tema.TEKS_PUDAR)));
+        kartu.add(Ui.kolom(8, Ui.judul("Pengingat obat", 17), wadahPengingat));
         return kartu;
     }
 

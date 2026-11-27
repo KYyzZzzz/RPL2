@@ -41,6 +41,13 @@ public class Pembayaran {
     protected Pembayaran() {
     }
 
+    /** Tagihan pembelian obat. */
+    public Pembayaran(Pengguna pengguna, Integer pesananId, BigDecimal total) {
+        this.pengguna = pengguna;
+        this.pesananId = pesananId;
+        this.total = total;
+    }
+
     /** Tagihan konsultasi untuk sebuah janji temu. */
     public Pembayaran(Janji janji) {
         this.pengguna = janji.getPengguna();

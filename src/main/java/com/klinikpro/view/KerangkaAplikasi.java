@@ -2,6 +2,7 @@ package com.klinikpro.view;
 
 import com.klinikpro.controller.KumpulanController;
 import com.klinikpro.model.Dokter;
+import com.klinikpro.model.RekamMedis;
 import com.klinikpro.view.kit.Ikon;
 import com.klinikpro.view.kit.PanelBulat;
 import com.klinikpro.view.kit.PanelHalaman;
@@ -11,7 +12,9 @@ import com.klinikpro.view.kit.Ui;
 import com.klinikpro.view.page.BerandaPanel;
 import com.klinikpro.view.page.CariDokterPanel;
 import com.klinikpro.view.page.JanjiTemuPanel;
+import com.klinikpro.view.page.ObatPanel;
 import com.klinikpro.view.page.PembayaranPanel;
+import com.klinikpro.view.page.RekamMedisPanel;
 import com.klinikpro.view.page.ProfilPanel;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
@@ -41,29 +44,25 @@ class KerangkaAplikasi extends JPanel implements Navigasi {
     private final CariDokterPanel cariDokter;
     private final JanjiTemuPanel janjiTemu;
     private final PembayaranPanel pembayaran;
+    private final RekamMedisPanel rekamMedis;
+    private final ObatPanel obat;
 
     KerangkaAplikasi(JendelaUtama jendela, KumpulanController c) {
         super(new BorderLayout());
         this.jendela = jendela;
 
-        beranda = new BerandaPanel(this, c.dokter(), c.janji(), c.pembayaran());
+        beranda = new BerandaPanel(this, c.dokter(), c.janji(), c.pembayaran(), c.obat());
         cariDokter = new CariDokterPanel(this, c.dokter());
         janjiTemu = new JanjiTemuPanel(c.janji(), c.dokter());
-        pembayaran = new PembayaranPanel(c.pembayaran());
+        pembayaran = new PembayaranPanel(c.pembayaran(), c.obat());
+        rekamMedis = new RekamMedisPanel(this, c.obat());
+        obat = new ObatPanel(this, c.obat());
 
         tambah(Halaman.BERANDA, beranda);
         tambah(Halaman.CARI_DOKTER, cariDokter);
         tambah(Halaman.JANJI_TEMU, janjiTemu);
-        tambah(Halaman.REKAM_MEDIS, halamanKosong(Halaman.REKAM_MEDIS,
-                "Riwayat pemeriksaan Anda di KlinikPro",
-                "Belum ada rekam medis",
-                "Hasil pemeriksaan akan muncul di sini setelah Anda berobat di klinik.",
-                null, null));
-        tambah(Halaman.OBAT, halamanKosong(Halaman.OBAT,
-                "Tebus resep dari dokter atau beli obat bebas di apotek klinik",
-                "Belum ada resep",
-                "Resep dari dokter akan muncul di sini. Katalog obat bisa dilihat setelah fitur apotek aktif.",
-                null, null));
+        tambah(Halaman.REKAM_MEDIS, rekamMedis);
+        tambah(Halaman.OBAT, obat);
         tambah(Halaman.PEMBAYARAN, pembayaran);
         tambah(Halaman.ARTIKEL, halamanKosong(Halaman.ARTIKEL,
                 "Tips sehat dan informasi dari tim dokter KlinikPro",
@@ -147,6 +146,12 @@ class KerangkaAplikasi extends JPanel implements Navigasi {
         if (halaman == Halaman.PEMBAYARAN) {
             pembayaran.segarkan();
         }
+        if (halaman == Halaman.REKAM_MEDIS) {
+            rekamMedis.segarkan();
+        }
+        if (halaman == Halaman.OBAT) {
+            obat.segarkan();
+        }
         tumpukan.show(isi, halaman.name());
     }
 
@@ -160,6 +165,12 @@ class KerangkaAplikasi extends JPanel implements Navigasi {
     public void buatJanji(Dokter dokter) {
         janjiTemu.pilihDokter(dokter);
         buka(Halaman.JANJI_TEMU);
+    }
+
+    @Override
+    public void tebusResep(RekamMedis rm) {
+        obat.tebusResep(rm);
+        buka(Halaman.OBAT);
     }
 
     @Override

@@ -1,6 +1,8 @@
 package com.klinikpro.view.page;
 
+import com.klinikpro.controller.ObatController;
 import com.klinikpro.controller.PembayaranController;
+import com.klinikpro.model.PesananObat;
 import com.klinikpro.controller.Sesi;
 import com.klinikpro.controller.ValidasiException;
 import com.klinikpro.model.Janji;
@@ -41,6 +43,7 @@ public class PembayaranPanel extends PanelHalaman {
     private static final double[] LEBAR_KOLOM = {1.0, 2.6, 1.1, 1.0, 1.0};
 
     private final PembayaranController pembayaranController;
+    private final ObatController obatController;
     private final JPanel wadahRingkasan = Ui.transparan(new BorderLayout());
     private final JPanel wadahTab = Ui.transparan(new BorderLayout());
     private final JPanel wadahTabel = Ui.transparan(new BorderLayout());
@@ -52,8 +55,9 @@ public class PembayaranPanel extends PanelHalaman {
     private String metodeDipilih;
     private String penyediaDipilih;
 
-    public PembayaranPanel(PembayaranController pembayaranController) {
+    public PembayaranPanel(PembayaranController pembayaranController, ObatController obatController) {
         this.pembayaranController = pembayaranController;
+        this.obatController = obatController;
         add(Ui.kepalaHalaman("Pembayaran & Riwayat Transaksi", "Bayar tagihan dan pantau pengeluaran berobat Anda"),
                 BorderLayout.NORTH);
 
@@ -224,8 +228,16 @@ public class PembayaranPanel extends PanelHalaman {
                     Ui.pudar("Pukul " + j.getJam().format(DateTimeFormatter.ofPattern("HH:mm"))
                             + " · Antrean " + j.getKodeAntrean(), 13));
         } else {
-            item = Ui.kolom(6, baris2(Ui.teks(p.getKeterangan(), 14, Font.PLAIN, Tema.TEKS),
+            List<Component> obat = new ArrayList<>();
+            for (PesananObat po : obatController.isiPesanan(p)) {
+                obat.add(baris2(Ui.teks(po.getObat().getNama() + " × " + po.getJumlah(), 14, Font.PLAIN, Tema.TEKS),
+                        Ui.teks(Ui.rupiah(po.getObat().getHarga().multiply(BigDecimal.valueOf(po.getJumlah()))),
+                                14, Font.PLAIN, Tema.TEKS)));
+            }
+            if (obat.isEmpty()) obat.add(baris2(Ui.teks(p.getKeterangan(), 14, Font.PLAIN, Tema.TEKS),
                     Ui.teks(Ui.rupiah(p.getTotal()), 14, Font.PLAIN, Tema.TEKS)));
+            obat.add(Ui.pudar("Diambil di apotek klinik", 13));
+            item = Ui.kolom(6, obat.toArray(new Component[0]));
         }
         item.setBorder(new CompoundBorder(new MatteBorder(0, 0, 1, 0, Tema.GARIS), new EmptyBorder(0, 0, 12, 0)));
         isi.add(item);

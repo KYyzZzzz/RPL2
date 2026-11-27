@@ -26,6 +26,11 @@ public class Obat {
     public BigDecimal getHarga() { return harga; }
     public Integer getStok() { return stok; }
 
+    /** Antibiotik hanya boleh dibeli lewat resep dokter. */
+    public boolean isPerluResep() {
+        return getDeskripsi().toLowerCase().contains("antibiotik");
+    }
+
     public void kurangiStok(int jumlah) {
         this.stok = stok - jumlah;
     }

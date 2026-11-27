@@ -46,6 +46,12 @@ public class PembayaranService {
         return pembayaranRepository.findByPenggunaIdOrderByTanggalDescIdDesc(pasien.getId());
     }
 
+    /** Buat tagihan untuk pembelian obat. */
+    @Transactional
+    public Pembayaran buatTagihanObat(Pengguna pengguna, Integer pesananId, java.math.BigDecimal total) {
+        return pembayaranRepository.save(new Pembayaran(pengguna, pesananId, total));
+    }
+
     /** Bayar tagihan: simpan metode dan penyedia, lalu ubah status menjadi lunas. */
     @Transactional
     public void bayar(Pembayaran tagihan, String metode, String penyedia) {
